@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LINE OA – UFUND Partner Service Mockup</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Sarabun', 'Noto Sans Thai', sans-serif;
+    background: #1a1a2e;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 30px 20px;
+    gap: 30px;
+    flex-wrap: wrap;
+  }
+
+  /* ─── FLOW MAP PANEL ─── */
+  .flow-panel {
+    background: #16213e;
+    border-radius: 16px;
+    padding: 20px;
+    width: 320px;
+    border: 1px solid #0f3460;
+    position: sticky;
+    top: 30px;
+  }
+  .flow-panel h3 {
+    color: #06d6a0;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .flow-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+    border: 1.5px solid transparent;
+  }
+  .flow-step:hover { background: #0f3460; }
+  .flow-step.active { background: #06d6a0; border-color: #04b888; }
+  .flow-step.active .step-num { background: #fff; color: #06d6a0; }
+  .flow-step.active .step-label { color: #fff; }
+  .step-num {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: #06d6a0;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .step-label { color: #adb5bd; font-size: 12px; line-height: 1.5; }
+  .flow-arrow {
+    color: #2a5298;
+    font-size: 14px;
+    padding-left: 15px;
+    margin-bottom: 4px;
+  }
+  .flow-divider {
+    border: none;
+    border-top: 1px solid #0f3460;
+    margin: 12px 0;
+  }
+  .path-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #ffd166;
+    margin: 8px 0 4px 0;
+    padding-left: 5px;
+  }
+
+  /* ─── PHONE FRAME ─── */
+  .phone-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .screen-title {
+    color: #adb5bd;
+    font-size: 12px;
+    text-align: center;
+    font-weight: 500;
+  }
+  .phone {
+    width: 360px;
+    height: 720px;
+    background: #f5f5f5;
+    border-radius: 40px;
+    border: 6px solid #222;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 0 0 1px #333;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  /* Notch */
+  .phone::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%; transform: translateX(-50%);
+    width: 120px; height: 28px;
+    background: #222;
+    border-radius: 0 0 20px 20px;
+    z-index: 100;
+  }
+
+  /* ─── STATUS BAR ─── */
+  .status-bar {
+    background: #00b900;
+    color: white;
+    padding: 32px 16px 0;
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 58px;
+  }
+  .status-time { font-weight: 700; font-size: 13px; }
+  .status-icons { display: flex; gap: 4px; align-items: center; font-size: 11px; }
+
+  /* ─── CHAT HEADER ─── */
+  .chat-header {
+    background: #00b900;
+    color: white;
+    padding: 10px 16px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .avatar {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    background: white;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900;
+    color: #00b900;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .header-info { flex: 1; }
+  .header-name { font-weight: 700; font-size: 14px; line-height: 1.2; }
+  .header-sub { font-size: 10px; opacity: 0.85; }
+  .header-icons { font-size: 18px; opacity: 0.9; display: flex; gap: 8px; }
+
+  /* ─── CHAT BODY ─── */
+  .chat-body {
+    flex: 1;
+    background: #eae9e3;
+    overflow-y: auto;
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scroll-behavior: smooth;
+  }
+  .chat-body::-webkit-scrollbar { width: 3px; }
+  .chat-body::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+
+  /* ─── BUBBLES ─── */
+  .bubble-wrap { display: flex; gap: 8px; align-items: flex-end; }
+  .bubble-wrap.user { flex-direction: row-reverse; }
+  .bubble-avatar {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: #00b900;
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .bubble {
+    max-width: 250px;
+    background: white;
+    border-radius: 16px 16px 16px 4px;
+    padding: 10px 13px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #333;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    position: relative;
+  }
+  .bubble.user {
+    background: #c2ffab;
+    border-radius: 16px 16px 4px 16px;
+  }
+  .bubble.bot { border-radius: 16px 16px 16px 4px; }
+  .bubble.system-msg {
+    background: #fff9e6;
+    border: 1px solid #ffd166;
+    border-radius: 10px;
+    font-size: 12px;
+    color: #856404;
+    width: 100%;
+    text-align: center;
+    max-width: 100%;
+    padding: 8px 12px;
+  }
+  .bubble.error-msg {
+    background: #fff5f5;
+    border: 1px solid #f4a0a0;
+    color: #c53030;
+  }
+  .bubble.success-msg {
+    background: #f0fff4;
+    border: 1px solid #9ae6b4;
+    color: #276749;
+  }
+  .bubble.staff-msg {
+    background: #ebf8ff;
+    border: 1px solid #90cdf4;
+  }
+  .bubble b { font-weight: 700; }
+  .bubble ul { padding-left: 16px; margin-top: 4px; }
+  .bubble ul li { margin-bottom: 2px; }
+  .bubble .tag {
+    display: inline-block;
+    background: #f0f0f0;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 11px;
+    color: #555;
+    margin-top: 4px;
+  }
+  .timestamp {
+    font-size: 9px;
+    color: #999;
+    margin-top: 3px;
+    text-align: right;
+  }
+  .timestamp.left { text-align: left; }
+
+  /* ─── FLEX CARD ─── */
+  .flex-card-wrap {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    max-width: 280px;
+  }
+  .flex-card-wrap::-webkit-scrollbar { display: none; }
+  .flex-card {
+    min-width: 80px;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .flex-card:hover { border-color: #00b900; transform: translateY(-1px); }
+  .card-color {
+    height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .card-label {
+    padding: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    color: #333;
+  }
+
+  /* ─── BUTTON LIST ─── */
+  .btn-list { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+  .btn-item {
+    background: white;
+    border: 1.5px solid #ddd;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    color: #333;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-item:hover { background: #f0fff4; border-color: #00b900; color: #00b900; }
+  .btn-item .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #00b900; flex-shrink: 0;
+  }
+
+  /* ─── ACTION BUTTONS ─── */
+  .action-btns { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+  .action-btn {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    text-align: center;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-primary { background: #00b900; color: white; }
+  .btn-primary:hover { background: #009900; }
+  .btn-secondary { background: #f0f0f0; color: #555; border: 1.5px solid #ccc; }
+  .btn-secondary:hover { background: #e0e0e0; }
+  .btn-danger { background: #e53e3e; color: white; }
+  .btn-danger:hover { background: #c53030; }
+  .btn-outline-green { background: white; color: #00b900; border: 1.5px solid #00b900; }
+  .btn-outline-green:hover { background: #f0fff4; }
+
+  /* ─── RATING ─── */
+  .rating-wrap { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .rating-row {
+    display: flex; align-items: center; justify-content: space-between;
+    background: white;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 12px;
+  }
+  .rating-row:hover { border-color: #ffd166; background: #fffdf0; }
+  .stars { color: #f4a500; font-size: 14px; }
+
+  /* ─── FORM ─── */
+  .form-group { margin-bottom: 10px; }
+  .form-label { font-size: 11px; color: #666; margin-bottom: 4px; display: block; }
+  .form-label span { color: #e53e3e; }
+  .form-input {
+    width: 100%;
+    border: 1.5px solid #ddd;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+    color: #333;
+    background: #fafafa;
+  }
+  .form-input:focus { outline: none; border-color: #00b900; background: white; }
+  .form-input.filled { background: #f0fff4; border-color: #9ae6b4; color: #276749; }
+
+  /* ─── STATUS TRACKER ─── */
+  .status-tracker { display: flex; flex-direction: column; gap: 0; }
+  .tracker-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 6px 0;
+  }
+  .tracker-dot-wrap { display: flex; flex-direction: column; align-items: center; }
+  .tracker-dot {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: 2px solid #ccc;
+    background: white;
+    flex-shrink: 0;
+  }
+  .tracker-dot.done { background: #00b900; border-color: #00b900; }
+  .tracker-dot.active { background: #ffd166; border-color: #f4a500; }
+  .tracker-line {
+    width: 2px; flex: 1;
+    background: #ddd;
+    min-height: 16px;
+    margin: 0 auto;
+  }
+  .tracker-line.done { background: #00b900; }
+  .tracker-label { font-size: 11px; color: #555; padding-top: 0; }
+  .tracker-label.done { color: #00b900; font-weight: 600; }
+  .tracker-label.active { color: #f4a500; font-weight: 600; }
+
+  /* ─── CASE CARD ─── */
+  .case-card {
+    background: #f8f9fa;
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 11px;
+    color: #555;
+    margin-top: 4px;
+  }
+  .case-id { font-size: 14px; font-weight: 800; color: #00b900; margin-bottom: 4px; }
+  .case-row { display: flex; justify-content: space-between; margin-bottom: 3px; }
+  .case-key { color: #888; }
+  .case-val { font-weight: 600; color: #333; }
+
+  /* ─── ONLINE BADGE ─── */
+  .online-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #f0fff4;
+    border: 1px solid #9ae6b4;
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: #276749;
+    margin-bottom: 6px;
+  }
+  .online-dot { width: 7px; height: 7px; border-radius: 50%; background: #00b900; }
+  .typing-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #fff9e6;
+    border: 1px solid #fbd38d;
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: #744210;
+    margin-bottom: 6px;
+  }
+  .typing-dot { width: 7px; height: 7px; border-radius: 50%; background: #f6ad55; }
+
+  /* ─── TIMEOUT CARD ─── */
+  .timeout-card {
+    background: #fff5f5;
+    border: 1.5px solid #fc8181;
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 12px;
+    color: #c53030;
+    text-align: center;
+  }
+  .timeout-icon { font-size: 24px; margin-bottom: 6px; }
+  .timeout-case {
+    background: #e2e8f0;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 11px;
+    color: #2d3748;
+    margin: 8px 0;
+    font-weight: 600;
+  }
+
+  /* ─── RICH MENU ─── */
+  .rich-menu {
+    background: #d8d8d8;
+    padding: 10px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .rm-btn {
+    background: white;
+    border-radius: 10px;
+    padding: 10px 6px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: 2px solid transparent;
+  }
+  .rm-btn:hover { background: #f0fff4; border-color: #00b900; }
+  .rm-btn.active { background: #00b900; border-color: #009900; }
+  .rm-btn.active .rm-icon, .rm-btn.active .rm-label { color: white; }
+  .rm-icon { font-size: 22px; margin-bottom: 3px; }
+  .rm-label { font-size: 10px; color: #444; font-weight: 700; line-height: 1.3; }
+
+  /* ─── INPUT BAR ─── */
+  .input-bar {
+    background: #f0f0f0;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .input-field {
+    flex: 1;
+    background: white;
+    border: none;
+    border-radius: 20px;
+    padding: 8px 14px;
+    font-size: 12px;
+    color: #999;
+    pointer-events: none;
+  }
+  .send-btn {
+    width: 34px; height: 34px;
+    background: #00b900;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  /* ─── SCREEN CONTROLS ─── */
+  .screen { display: none; flex-direction: column; height: 100%; }
+  .screen.active { display: flex; }
+
+  /* ─── NAVIGATION ─── */
+  .nav-wrap {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    max-width: 720px;
+  }
+  .nav-btn {
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid #333;
+    background: #16213e;
+    color: #adb5bd;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover, .nav-btn.active { background: #00b900; border-color: #00b900; color: white; }
+
+  /* ─── SECTION LABEL ─── */
+  .section-date {
+    text-align: center;
+    font-size: 10px;
+    color: #888;
+    background: rgba(0,0,0,0.06);
+    border-radius: 10px;
+    padding: 3px 10px;
+    display: inline-block;
+    align-self: center;
+    margin: 4px 0;
+  }
+
+  /* Legend */
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .legend-item { display: flex; align-items: center; gap: 4px; font-size: 11px; color: #adb5bd; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  .highlight-box {
+    background: linear-gradient(135deg, #06d6a0 0%, #1b9aaa 100%);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 11px;
+    color: white;
+    font-weight: 600;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+
+  /* Scroll indicator */
+  .scroll-hint {
+    background: rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 11px;
+    color: #6c757d;
+    display: flex; align-items: center; gap: 5px;
+    align-self: center;
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════ FLOW MAP ══════════════════════ -->
+<div class="flow-panel">
+  <h3>🗺 Partner Journey Flow</h3>
+
+  <div class="flow-step" onclick="goTo('s0')" id="fp-s0">
+    <div class="step-num">1</div>
+    <div class="step-label"><b>Add Friend</b><br>Greeting + Rich Menu</div>
+  </div>
+  <div class="flow-arrow">↓</div>
+
+  <div class="flow-step" onclick="goTo('s1')" id="fp-s1">
+    <div class="step-num">2</div>
+    <div class="step-label"><b>สอบถามปัญหา</b><br>เลือก IT / K2 / SC</div>
+  </div>
+  <div class="flow-arrow">↓</div>
+
+  <div class="flow-step" onclick="goTo('s2')" id="fp-s2">
+    <div class="step-num">3</div>
+    <div class="step-label"><b>Sub-menu ปัญหา</b><br>เลือกหัวข้อ + Auto Message</div>
+  </div>
+
+  <hr class="flow-divider">
+  <div class="path-label">✅ PATH A — แก้ไขได้</div>
+
+  <div class="flow-step" onclick="goTo('s3a')" id="fp-s3a">
+    <div class="step-num">4</div>
+    <div class="step-label"><b>ได้รับการแก้ไขเรียบร้อย</b><br>Rating + ปิดเคส</div>
+  </div>
+
+  <hr class="flow-divider">
+  <div class="path-label">❌ PATH B — แก้ไขไม่ได้</div>
+
+  <div class="flow-step" onclick="goTo('s3b')" id="fp-s3b">
+    <div class="step-num">4</div>
+    <div class="step-label"><b>ยืนยันตัวตน</b><br>ฟอร์มสาขา + ชื่อ + เบอร์</div>
+  </div>
+  <div class="flow-arrow">↓</div>
+
+  <div class="flow-step" onclick="goTo('s4b')" id="fp-s4b">
+    <div class="step-num">5</div>
+    <div class="step-label"><b>Case ID สร้างสำเร็จ</b><br>เลือก: แก้ไขได้ / ติดต่อเจ้าหน้าที่</div>
+  </div>
+  <div class="flow-arrow">↓</div>
+
+  <div class="flow-step" onclick="goTo('s5b')" id="fp-s5b">
+    <div class="step-num">6</div>
+    <div class="step-label"><b>รอเจ้าหน้าที่</b><br>Live chat หรือ Timeout</div>
+  </div>
+  <div class="flow-arrow">↓</div>
+
+  <div class="flow-step" onclick="goTo('s6b')" id="fp-s6b">
+    <div class="step-num">7</div>
+    <div class="step-label"><b>Rating + ปิดเคส</b><br>ขอบคุณ + กลับหน้าหลัก</div>
+  </div>
+
+  <hr class="flow-divider">
+  <div class="path-label" style="color:#a78bfa;">📱 เมนูอื่น (Rich Menu)</div>
+
+  <div class="flow-step" onclick="goTo('s_mdm')" id="fp-s_mdm">
+    <div class="step-num" style="background:#7b68ee;">M</div>
+    <div class="step-label"><b>Submit MDM</b><br>แบบฟอร์ม + Ticket ID</div>
+  </div>
+
+  <div class="flow-step" onclick="goTo('s_guide')" id="fp-s_guide">
+    <div class="step-num" style="background:#f6ad55;">G</div>
+    <div class="step-label"><b>คู่มือ</b><br>PDF + Link ต่างๆ</div>
+  </div>
+
+  <div class="flow-step" onclick="goTo('s_news')" id="fp-s_news">
+    <div class="step-num" style="background:#fc8181;">N</div>
+    <div class="step-label"><b>ข่าวสาร</b><br>Broadcast + Artwork</div>
+  </div>
+
+  <hr class="flow-divider">
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#00b900"></div> Bot</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#4a90d9"></div> Staff</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#ffd166"></div> Partner</div>
+  </div>
+</div>
+
+<!-- ══════════════════════ PHONE + CONTROLS ══════════════════════ -->
+<div class="phone-wrap">
+
+  <div class="scroll-hint">👆 แตะปุ่มด้านล่างเพื่อเดินตาม Flow</div>
+
+  <!-- ── NAVIGATION BUTTONS ── -->
+  <div class="nav-wrap">
+    <button class="nav-btn active" onclick="goTo('s0')">1. Greeting</button>
+    <button class="nav-btn" onclick="goTo('s1')">2. เลือกปัญหา</button>
+    <button class="nav-btn" onclick="goTo('s2')">3. Auto Message</button>
+    <button class="nav-btn" onclick="goTo('s3a')">4A. แก้ไขได้ ✅</button>
+    <button class="nav-btn" onclick="goTo('s3b')">4B. แก้ไขไม่ได้ ❌</button>
+    <button class="nav-btn" onclick="goTo('s4b')">5B. Case ID</button>
+    <button class="nav-btn" onclick="goTo('s5b')">6B. รอเจ้าหน้าที่</button>
+    <button class="nav-btn" onclick="goTo('s6b')">7. Rating</button>
+    <button class="nav-btn" onclick="goTo('s_mdm')" style="background:#2d3a5c; border-color:#7b68ee;">📝 Submit MDM</button>
+    <button class="nav-btn" onclick="goTo('s_guide')" style="background:#2d3a5c; border-color:#f6ad55;">📖 คู่มือ</button>
+    <button class="nav-btn" onclick="goTo('s_news')" style="background:#2d3a5c; border-color:#fc8181;">📣 ข่าวสาร</button>
+  </div>
+
+  <!-- ══ PHONE FRAME ══ -->
+  <div class="phone">
+
+    <!-- ╔══════════════════════════════╗ -->
+    <!-- ║  SCREEN 0 — GREETING        ║ -->
+    <!-- ╚══════════════════════════════╝ -->
+    <div class="screen active" id="s0">
+      <div class="status-bar">
+        <span class="status-time">10:47</span>
+        <div class="status-icons">📶 WiFi 🔋</div>
+      </div>
+      <div class="chat-header">
+        <div class="avatar">U</div>
+        <div class="header-info">
+          <div class="header-name">UFUND Partner Service</div>
+          <div class="header-sub">Official Account</div>
+        </div>
+        <div class="header-icons">📞 ☰</div>
+      </div>
+
+      <div class="chat-body">
+        <div class="section-date">วันนี้ • 10:47 น.</div>
+
+        <!-- Greeting Bot -->
+        <div class="bubble-wrap">
+          <div class="bubble-avatar">U</div>
+          <div>
+            <div class="bubble bot">
+              <b>👋 สวัสดีค่ะ ยินดีต้อนรับสู่ UFUND Partner Service</b><br><br>
+              ศูนย์ช่วยเหลือสำหรับร้านค้าและพาร์ทเนอร์ของเรา<br><br>
+              <b>ท่านสามารถ:</b>
+              <ul>
+                <li>ตรวจสอบข่าวสารจากระบบ</li>
+                <li>สอบถามปัญหาการใช้งาน</li>
+                <li>Submit MDM</li>
+                <li>ดูคู่มือ Seller Center</li>
+              </ul>
+              <br>
+              กรุณาเลือกเมนูจาก Rich Menu ด้านล่างเพื่อเริ่มต้นใช้งานได้เลยค่ะ
+            </div>
+            <div class="timestamp left">10:47</div>
+          </div>
+        </div>
+
+        <!-- Broadcast message -->
+        <div class="bubble bot system-msg">
+          📢 ข่าวสาร: ระบบ UFUND อัปเดต v2.1 แล้ว<br>ตรวจสอบ Release Note ผ่านเมนูข่าวสารด้านล่าง
+        </div>
+
+        <div class="action-btns" style="margin-top:8px;">
+          <button class="action-btn btn-primary" onclick="goTo('s1')">📱 ไปยังเมนูสอบถามปัญหา →</button>
+        </div>
+      </div>
+
+      <!-- Rich Menu -->
+      <div class="rich-menu">
+        <div class="rm-btn" onclick="goTo('s1')">
+          <div class="rm-icon">💬</div>
+          <div class="rm-label">สอบถาม<br>ปัญหา</div>
+        </div>
+        <div class="rm-btn">
+          <div class="rm-icon">📝</div>
+          <div class="rm-label">Submit MDM</div>
+        </div>
+        <div class="rm-btn">
+          <div class="rm-icon">📖</div>
+          <div class="rm-label">คู่มือ<br>Seller Center</div>
+        </div>
+        <div class="rm-btn">
+          <div class="rm-icon">📣</div>
+          <div class="rm-label">ข่าวสาร</div>
+        </div>
+      </div>
+      <div class="input-bar">
+        <input class="input-field" placeholder="พิมพ์ข้อความ..." readonly>
+        <div class="send-btn">➤</div>
+      </div>
+    </div>
+
+    <!-- ╔══════════════════════════════════╗ -->
+    <!-- ║  SCREEN 1 — เลือกหมวดหมู่ปัญหา ║ -->
+    <!-- ╚══════════════════════════════════╝ -->
+    <div class="screen" id="s1">
+      <div class="status-bar">
+        <span class="status-time">10:47</span>
+        <div class="status-icons">📶 WiFi 🔋</div>
+      </div>
+      <div class="chat-header">
+        <div class="avatar">U</div>
+        <div class="header-info">
+          <div class="header-name">UFUND Partner Service</div>
+          <div class="header-sub">Official Account</div>
+        </div>
+        <div class="header-icons">📞 ☰</div>
+      </div>
+
+      <div class="chat-body">
+        <div class="section-date">วันนี้ • 10:47 น.</div>
+
+        <div class="bubble-wrap user">
+          <div class="bubble user">💬 สอบถามปัญหา</div>
+        </div>
+
+        <div class="bubble-wrap">
+          <div class="bubble-avatar">U</div>
+          <div>
+            <div class="bubble bot">
+              <b>🙋 กรุณาเลือกหมวดหมู่ปัญหา 👇</b>
+            </div>
+            <div class="timestamp left">10:47</div>
+          </div>
+        </div>
+
+        <!-- Flex Card -->
+        <div class="bubble-wrap">
+          <div class="bubble-avatar" style="opacity:0">U</div>
+          <div class="flex-card-wrap">
+            <div class="flex-card" onclick="selectCard('IT')">
+              <div class="card-color" style="background:#4a90d9;">💻</div>
+              <div class="card-label">IT</div>
+            </div>
+            <div class="flex-card" onclick="selectCard('K2')">
+              <div class="card-color" style="background:#7b68ee;">🏦</div>
+              <div class="card-label">K2</div>
+            </div>
+            <div class="flex-card" onclick="selectCard('SC')">
+              <div class="card-color" style="background:#48bb78;">🏪</div>
+              <div class="card-label">SC</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- IT sub-menu appears -->
+        <div class="bubble-wrap user" id="card-selected" style="display:none">
+          <div class="bubble user">💻 IT — เลือกหัวข้อ</div>
+        </div>
+
+        <div class="bubble-wrap" id="submenu-it" style="display:none">
+          <div class="bubble-avatar">U</div>
+          <div>
+            <div class="bubble bot" style="padding:10px;">
+              <b>💻 IT — เลือกหัวข้อปัญหา</b>
+              <div class="btn-list" style="margin-top:8px;">
+                <div class="btn-item" onclick="goTo('s2')"><div class="dot"></div>DOA สินค้า ตั้งแต่จ่ายเงินไปแล้ว</div>
+                <div class="btn-item" onclick="goTo('s2')"><div class="dot"></div>ขอยกเลิกรายการ</div>
+                <div class="btn-item" onclick="goTo('s2')"><div class="dot"></div>แอปโปรไฟล์ iOS</div>
+                <div class="btn-item" onclick="goTo('s2')"><div class="dot"></div>เช็ค MDM/Serial</div>
+                <div class="btn-item" onclick="goTo('s2')"><div class="dot"></div>เช็ค (Use iCloud / Face iD)</div>
+                <div class="btn-item" onclick="goTo('s2')"><div class="dot"></div>รายชื่อสถานะเครื่อง IT</div>
+                <div class="btn-item" onclick="goTo('s2')"><div class="dot"></div>ตรวจการส่งคืน MDM</div>
+                <div class="btn-item" onclick="goTo('s2')"><div class="dot"></div>+ อีก 3 หัวข้อ...</div>
+              </div>
+            </div>
+            <div class="timestamp left">10:47</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rich-menu">
+        <div class="rm-btn active">
+          <div class="rm-icon">💬</div>
+          <div class="rm-label">สอบถาม<br>ปัญหา</div>
+        </div>
+        <div class="rm-btn" onclick="goTo('s_mdm')"><div class="rm-icon">📝</div><div class="rm-label">Submit MDM</div></div>
+        <div class="rm-btn" onclick="goTo('s_guide')"><div class="rm-icon">📖</div><div class="rm-label">คู่มือ</div></div>
+        <div class="rm-btn" onclick="goTo('s_news')"><div class="rm-icon">📣</div><div class="rm-label">ข่าวสาร</div></div>
+      </div>
+      <div class="input-bar">
+        <input class="input-field" placeholder="พิมพ์ข้อความ..." readonly>
+        <div class="send-btn">➤</div>
+      </div>
+    </div>
+
+    <!-- ╔════════════════════════════════════╗ -->
+    <!-- ║  SCREEN 2 — Auto Message          ║ -->
+    <!-- ╚════════════════════════════════════╝ -->
+    <div class="screen" id="s2">
+      <div class="status-bar">
+        <span class="status-time">10:47</span>
+        <div class="status-icons">📶 WiFi 🔋</div>
+      </div>
+      <div class="chat-header">
+        <div class="avatar">U</div>
+        <div class="header-info">
+          <div class="header-name">UFUND Partner Service</div>
+          <div class="header-sub">Official Account</div>
+        </div>
+        <div class="header-icons">📞 ☰</div>
+      </div>
+
+      <div class="chat-body">
+        <div class="section-date">วันนี้ • 10:48 น.</div>
+
+        <div class="bubble-wrap user">
+          <div class="bubble user">DOA สินค้าตั้งแต่จ่ายเงินไปแล้ว</div>
+        </div>
+
+        <div class="bubble-wrap">
+          <div class="bubble-avatar">U</div>
+          <div>
+            <div class="bubble bot">
+              <b>🤖 วิธีแก้ไข: DOA สินค้า</b><br><br>
+              ให้สาขาแจ้ง Serial / IMEI เครื่องใหม่-เก่า, Product No., Phy-ID ใหม่, รูปนิ่วคู่หลังกล่อง และเหตุผลในการขอ DOA พร้อม:<br><br>
+              <span class="tag">📋 แบบฟอร์ม DOA</span>
+              <span class="tag">🔢 Serial IMEI</span>
+            </div>
+            <div class="timestamp left">10:48</div>
+          </div>
+        </div>
+
+        <div class="bubble-wrap">
+          <div class="bubble-avatar" style="opacity:0">U</div>
+          <div>
+            <div class="action-btns">
+              <button class="action-btn btn-primary" onclick="goTo('s3a')">✅ ได้รับการแก้ไขเรียบร้อย</button>
+              <button class="action-btn btn-secondary" onclick="goTo('s3b')">❌ ยังไม่ได้รับการแก้ไข</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bubble bot system-msg" style="margin-top:4px; font-size:11px;">
+          ⏱ ระบบจะถามผลการแก้ไขอีกครั้งใน 24 ชั่วโมง
+        </div>
+      </div>
+
+      <div class="rich-menu">
+        <div class="rm-btn active"><div class="rm-icon">💬</div><div class="rm-label">สอบถาม<br>ปัญหา</div></div>
+        <div class="rm-btn" onclick="goTo('s_mdm')"><div class="rm-icon">📝</div><div class="rm-label">Submit MDM</div></div>
+        <div class="rm-btn" onclick="goTo('s_guide')"><div class="rm-icon">📖</div><div class="rm-label">คู่มือ</div></div>
+        <div class="rm-btn" onclick="goTo('s_news')"><div class="rm-icon">📣</div><div class="rm-label">ข่าวสาร</div></div>
+      </div>
+      <div class="input-bar">
+        <input class="input-field" placeholder="พิมพ์ข้อความ..." readonly>
+        <div class="send-btn">➤</div>
+      </div>
+    </div>
+
+    <!-- ╔═══════════════════════════════════╗ -->
+    <!-- ║  SCREEN 3A — PATH A: Rating       ║ -->
+    <!-- ╚═══════════════════════════════════╝ -->
+    <div class="screen" id="s3a">
+      <div class="status-bar">
+        <span class="status-time">10:49</span>
+        <div class="status-icons">📶 WiFi 🔋</div>
+      </div>
+      <div class="chat-header">
+        <div class="avatar">U</div>
+        <div class="header-info">
+          <div class="header-name">UFUND Partner Service</div>
+          <div class="header-sub">Official Account</div>
+        </div>
+        <div class="header-icons">📞 ☰</div>
+      </div>
+
+      <div class="chat-body">
+        <div class="section-date">วันนี้ • 10:49 น.</div>
+
+        <div class="bubble-wrap user">
+          <div class="bubble user">✅ ได้รับการแก้ไขเรียบร้อย</div>
+        </div>
+
+        <div class="bubble-wrap">
+          <div class="bubble-avatar">U</div>
+          <div>
+            <div class="bubble bot">
+              <b>⭐ ประเมินความพึงพอใจ</b><br>
+              กรุณาให้คะแนนความพอใจในการใช้งาน ระบบจะนำข้อมูลเพื่อพัฒนาและปรับปรุงบริการให้ดียิ่งขึ้น
+            </div>
+            <div class="timestamp left">10:49</div>
+          </div>
+        </div>
+
+        <div class="bubble-wrap">
+          <div class="bubble-avatar" style="opacity:0">U</div>
+          <div class="rating-wrap" style="max-width:250px;">
+            <div class="rating-row" onclick="selectRating(5)">
+              <span>5 ดาว</span><span class="stars">★★★★★</span>
+            </div>
+            <div class="rating-row" onclick="selectRating(4)">
+              <span>4 ดาว</span><span class="stars">★★★★<span style="color:#ddd">★</span></span>
+            </div>
+            <div class="rating-row" onclick="selectRating(3)">
+              <span>3 ดาว</span><span class="stars">★★★<span style="color:#ddd">★★</span></span>
+            </div>
+            <div class="rating-row" onclick="selectRating(2)">
+              <span>2 ดาว</span><span class="stars">★★<span style="color:#ddd">★★★</span></span>
+            </div>
+            <div class="rating-row" onclick="selectRating(1)">
+              <span>1 ดาว</span><span class="stars">★<span style="color:#ddd">★★★★</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rating done -->
+        <div id="rating-done-a" style="display:none;" class="bubble-wrap">
+          <div class="bubble-avatar">U</div>
+          <div>
+            <div class="bubble success-msg">
+              <b>🙏 ขอบคุณค่ะ!</b><br>
+              ระบบได้รับคะแนน <b id="star-show">5 ดาว ★★★★★</b> ของท่านแล้ว<br>
+              UFUND จะนำข้อมูลไปพัฒนาและปรับปรุงบริการให้ดียิ่งขึ้น<br><br>
+              <span style="font-size:11px; color:#555;">เคสนี้ปิดเรียบร้อยแล้ว<br>หากมีปัญหาเพิ่มเติม สามารถเลือกเมนูด้านล่างหรือพิมพ์สอบถามได้เลยค่ะ</span>
+            </div>
+            <div class="action-btns" style="margin-top:6px;">
+              <button class="action-btn btn-outline-green" onclick="goTo('s0')">🏠 กลับหน้าหลัก</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rich-menu">
+        <div class="rm-btn active"><div class="rm-icon">💬</div><div class="rm-label">สอบถาม<br>ปัญหา</div></div>
+        <div class="rm-btn" onclick="goTo('s_mdm')"><div class="rm-icon">📝</div><div class="rm-label">Submit MDM</div></div>
+        <div class="rm-btn" onclick="goTo('s_guide')"><div class="rm-icon">📖</div><div class="rm-label">คู่มือ</div></div>
+        <div class="rm-btn" onclick="goTo('s_news')"><div class="rm-icon">📣</div><div class="rm-label">ข่าวสาร</div></div>
+      </div>
+      <div class="input-bar">
+        <input class="input-field" placeholder="พิมพ์ข้อความ..." readonly>
+        <div class="send-btn">➤</div>
+      </div>
+    </div>
+
+    <!-- ╔═══════════════════════════════════════╗ -->
+    <!-- ║  SCREEN 3B — PATH B: ยืนยันตัวตน     ║ -->
+    <!-- ╚═══════════════════════════════════════╝ -->
+    <div class="screen" id="s3b">
+      <div class="status-bar">
+        <span class="status-time">13:46</span>
+        <div class="status-icons">📶 WiFi 🔋</div>
+      </div>
+      <div class="chat-header">
+        <div class="avatar">U</div>
+        <div class="header-info">
+          <div class="header-name">UFUND Partner Service</div>
+          <div class="header-sub">Official Account</div>
+        </div>
+        <div class="header-icons">📞 ☰</div>
+      </div>
+
+      <div class="chat-body">
+        <div class="section-date">วันนี้ • 13:46 น.</div>
+
+        <div class="bubble-wrap user">
+          <div class="bubble user">❌ ยังไม่ได้รับการแก้ไข</div>
+        </div>
+
+        <div class="bubble-wrap">
+          <div class="bubble-avatar">U</div>
+          <div>
+            <div class="bubble bot">
+              <b>📋 กรอกข้อมูลยืนยันตัวตน</b><br>
+              เพื่อส่งต่อให้เจ้าหน้าที่ช่วยเหลือ กรุณาเตรียมข้อมูลดังนี้:<br><br>
+              <ul>
+                <li>รหัสสาขา / ชื่อสาขา</li>
+                <li>ชื่อ-นามสกุล (ผู้จัดการ)</li>
+                <li>เบอร์โทรศัพท์</li>
+              </ul>
+            </div>
+            <div class="timestamp left">13:46</div>
+          </div>
+        </div>
+
+        <!-- Form -->
+        <div class="bubble-wrap">
+          <div class="bubble-avatar" style="opacity:0">U</div>
+          <div style="max-width:260px; width:100%;">
+            <div class="bubble bot" style="padding:12px;">
+              <div class="form-group">
+                <label class="form-label">รหัสสาขา / ชื่อสาขา <span>*</span></label>
+                <input class="form-input" placeholder="BKN-001 / สาขานากกกน้อย" readonly value="BKN-001 / สาขานาคกน้อย" style="background:#f0fff4; border-color:#9ae6b4; color:#276749;">
+              </div>
+              <div class="form-group">
+                <label class="form-label">ชื่อ-นามสกุล (ผู้จัดการ) <span>*</span></label>
+                <input class="form-input" placeholder="ชื่อ นามสกุล" readonly value="สมชาย ใจดี" style="background:#f0fff4; border-color:#9ae6b4; color:#276749;">
+              </div>
+              <div class="form-group">
+                <label class="form-label">เบอร์โทรศัพท์ <span>*</span></label>
+                <input class="form-input" placeholder="081-XXX-XXXX" readonly value="081-234-5678" style="background:#f0fff4; border-color:#9ae6b4; color:#276749;">
+              </div>
+              <button class="action-btn btn-primary" onclick="goTo('s4b')" style="width:100%; margin-top:4px;">✔ ยืนยันข้อมูล</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rich-menu">
+        <div class="rm-btn active"><div class="rm-icon">💬</div><div class="rm-label">สอบถาม<br>ปัญหา</div></div>
+        <div class="rm-btn" onclick="goTo('s_mdm')"><div class="rm-icon">📝</div><div class="rm-label">Submit MDM</div></div>
+        <div class="rm-btn" onclick="goTo('s_guide')"><div class="rm-icon">📖</div><div class="rm-label">คู่มือ</div></div>
+        <div class="rm-btn" onclick="goTo('s_news')"><div class="rm-icon">📣</div><div class="rm-label">ข่าวสาร</div></div>
+      </div>
+      <div class="input-bar">
+        <input class="input-field" placeholder="พิมพ์ข้อความ..." readonly>
+        <div class="send-btn">➤</div>
+      </div>
+    </div>
+
+    <!-- ╔═══════════════════════════════════════════╗ -->
+    <!-- ║  SCREEN 4B — Case ID สร้างสำเร็จ         ║ -->
+    <!-- ╚═══════════════════════════════════════════╝ -->
+    <div class="screen" id="s4b">
+      <div class="status-bar">
+        <span class="status-time">13:47</span>
+        <div class="status-icons">📶 WiFi 🔋</div>
+      </div>
+      <div class="chat-header">
+        <div class="avatar">U</div>
+        <div class="header-info">
+          <div class="header-name">UFUND Partner Service</div>
+          <div class="header-sub">Official Account</div>
+        </div>
+        <div class="header-icons">📞 ☰</div>
+      </div>
+
+      <div class="chat-body">
+        <div class="section-date">วันนี้ • 13:47 น.</div>
+
+        <div class="bubble-wrap user">
+          <div class="bubble user">✔ ยืนยันข้อมูลแล้ว</div>
+        </div>
+
+        <div class="bubble-wrap">
+          <div class="bubble-avatar">U</div>
+          <div>
+            <div class="bubble success-msg">
+              <b>✅ ยืนยันข้อมูลสำเร็จ</b><br><br>
+              <div class="case-card" style="margin-top:0;">
+                <div class="case-id">UFUND-2026-04081</div>
+                <div class="case-row"><span class="case-key">สาขา</span><span class="case-val">BKN-001 / นาคกน้อย</span></div>
+                <div class="case-row"><span class="case-key">ชื่อ</span><span class="case-val">สมชาย ใจดี</span></div>
+                <div class="case-row"><span class="case-key">เบอร์</span><span class="case-val">081-234-5678</span></div>
+                <div class="case-row"><span class="case-key">หมวด</span><span class="case-val">IT — DOA สินค้า</span></div>
+                <div class="case-row"><span class="case-key">สถานะ</span><span class="case-val" style="color:#f6ad55;">🟡 In Progress</span></div>
+              </div>
+            </div>
+            <div class="timestamp left">13:47</div>
+          </div>
+        </div>
+
+        <div class="bubble-wrap">
+          <div class="bubble-avatar">U</div>
+          <div>
+            <div class="bubble bot">
+              ตรวจสอบข้อมูลเรียบร้อยแล้วค่ะ<br>
+              ขอยืนยันเพิ่มเติมว่าท่านยังต้องการความช่วยเหลือเพิ่มเติมหรือไม่?
+            </div>
+          </div>
+        </div>
+
+        <div class="bubble-wrap">
+          <div class="bubble-avatar" style="opacity:0">U</div>
+          <div class="action-btns" style="max-width:260px;">
+            <button class="action-btn btn-primary" onclick="goTo('s5b')">📞 ต้องการติดต่อเจ้าหน้าที่</button>
+            <button class="action-btn btn-outline-green" onclick="goTo('s3a')">✅ แก้ไขได้แล้ว / ปิดเคส</button>
+            <button class="action-btn btn-secondary" onclick="goTo('s0')">🏠 กลับหน้าหลัก</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="rich-menu">
+        <div class="rm-btn active"><div class="rm-icon">💬</div><div class="rm-label">สอบถาม<br>ปัญหา</div></div>
+        <div class="rm-btn" onclick="goTo('s_mdm')"><div class="rm-icon">📝</div><div class="rm-label">Submit MDM</div></div>
+        <div class="rm-btn" onclick="goTo('s_guide')"><div class="rm-icon">📖</div><div class="rm-label">คู่มือ</div></div>
+        <div class="rm-btn" onclick="goTo('s_news')"><div class="rm-icon">📣</div><div class="rm-label">ข่าวสาร</div></div>
+      </div>
+      <div class="input-bar">
+        <input class="input-field" placeholder="พิมพ์ข้อความ..." readonly>
+        <div class="send-btn">➤</div>
+      </div>
+    </div>
+
+    <!-- ╔══════════════════════════════════════════════╗ -->
+    <!-- ║  SCREEN 5B — รอเจ้าหน้าที่ / Live / Timeout ║ -->
+    <!-- ╚══════════════════════════════════════════════╝ -->
+    <div class="screen" id="s5b">
+      <div class="status-bar">
+        <span class="status-time">13:47</span>
+        <div class="status-icons">📶 WiFi 🔋</div>
+      </div>
+      <div class="chat-header">
+        <div class="avatar">U</div>
+        <div class="header-info">
+          <div class="header-name">UFUND Partner Service</div>
+          <div class="header-sub">Official Account</div>
+        </div>
+        <div class="header-icons">📞 ☰</div>
+      </div>
+
+      <div class="chat-body">
+        <div class="section-date">วันนี้ • 13:47 น.</div>
+
+        <div class="bubble-wrap user">
+          <div class="bubble user">📞 ต้องการติดต่อเจ้าหน้าที่</div>
+        </div>
+
+        <!-- Waiting message -->
+        <div class="bubble-wrap">
+          <div class="bubble-avatar">U</div>
+          <div>
+            <div class="bubble bot">
+              <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
+                <span style="font-size:16px;">🟡</span>
+                <b>เจ้าหน้าที่กำลังให้บริการ</b>
+              </div>
+              ขณะนี้เจ้าหน้าที่กำลังดูแลลูกค้าท่านอื่นอยู่<br>
+              กรุณารอสักครู่ เราจะให้บริการโดยเร็วที่สุด
+              <div style="margin-top:8px; font-size:11px; color:#777;">
+                ⏱ เวลารอโดยประมาณ ~3 นาที
+              </div>
+              <div style="margin-top:6px; font-size:11px; color:#999;">
+                หากไม่มีการตอบกลับภายใน 5 นาที ระบบจะทำการปิดแชทชั่วคราว
+              </div>
+            </div>
+            <div class="timestamp left">13:47</div>
+          </div>
+        </div>
+
+        <!-- Sub-path selector -->
+        <div class="bubble bot system-msg">
+          ⚡ เลือกสถานการณ์เพื่อดูหน้าจอถัดไป
+        </div>
+
+        <div class="action-btns" style="margin: 4px 0;">
+          <button class="action-btn btn-primary" onclick="showLiveChat()" style="font-size:12px;">
+            ✅ เจ้าหน้าที่รับแชทได้ทัน
+          </button>
+          <button class="action-btn btn-danger" onclick="showTimeout()" style="font-size:12px;">
+            ⏰ Timeout — ไม่มีเจ้าหน้าที่ตอบใน 5 นาที
+          </button>
+        </div>
+
+        <!-- LIVE CHAT section (hidden by default) -->
+        <div id="live-chat-section" style="display:none;">
+          <div class="bubble-wrap">
+            <div class="bubble-avatar" style="background:#4a90d9;">น</div>
+            <div>
+              <div class="online-badge"><div class="online-dot"></div>เจ้าหน้าที่ออนไลน์</div>
+              <div class="bubble staff-msg">
+                <b>สวัสดีค่ะ คุณสมชาย</b><br>
+                ดิฉัน นัท เจ้าหน้าที่ UFUND ค่ะ<br>
+                รับทราบเคส <b>UFUND-2026-04081</b> แล้ว<br>
+                ขอให้รายละเอียดปัญหาเพิ่มเติมได้เลยค่ะ
+              </div>
+              <div class="timestamp left">13:49</div>
+            </div>
+          </div>
+
+          <div class="bubble-wrap user">
+            <div class="bubble user">ปัญหาคือ...</div>
+          </div>
+
+          <div class="bubble-wrap">
+            <div class="bubble-avatar" style="background:#4a90d9;">น</div>
+            <div>
+              <div class="typing-badge"><div class="typing-dot"></div>กำลังพิมพ์...</div>
+              <div class="bubble staff-msg">
+                รับทราบค่ะ กำลังตรวจสอบข้อมูลในระบบ<br>
+                รอสักครู่นะคะ...
+              </div>
+              <div class="timestamp left">13:50</div>
+            </div>
+          </div>
+
+          <div class="action-btns" style="margin-top:8px;">
+            <button class="action-btn btn-primary" onclick="goTo('s6b')">✅ แก้ไขเสร็จสิ้น → ประเมินบริการ</button>
+          </div>
+        </div>
+
+        <!-- TIMEOUT section (hidden by default) -->
+        <div id="timeout-section" style="display:none;">
+          <div class="bubble-wrap">
+            <div class="bubble-avatar">U</div>
+            <div>
+              <div class="bubble error-msg">
+                <b>⚠️ แจ้งเตือน: ใกล้หมดเวลา</b><br>
+                หากไม่มีการตอบกลับใน 1 นาที ระบบจะปิดแชทชั่วคราวค่ะ
+              </div>
+              <div class="timestamp left">13:51</div>
+            </div>
+          </div>
+
+          <div class="bubble-wrap user">
+            <div class="bubble user">ยังอยู่นะคะ ต้องการความช่วยเหลือ</div>
+          </div>
+
+          <div class="bubble-wrap">
+            <div class="bubble-avatar">U</div>
+            <div>
+              <div class="timeout-card">
+                <div class="timeout-icon">🔒</div>
+                <b>แชทถูกปิดชั่วคราว</b><br>
+                <div class="timeout-case">Case: UFUND-2026-04081</div>
+                <div style="font-size:11px; color:#555; margin-bottom:8px;">
+                  ยังคงอยู่ในระบบ — เจ้าหน้าที่จะติดต่อกลับโดยเร็ว<br>
+                  ท่านสามารถเปิดแชทใหม่ได้ตลอดเวลา
+                </div>
+                <button class="action-btn btn-outline-green" onclick="reopenChat()" style="width:100%; font-size:12px;">
+                  🔓 เปิดแชทอีกครั้ง
+                </button>
+              </div>
+              <div class="timestamp left">13:52</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reopen chat -->
+        <div id="reopen-section" style="display:none;">
+          <div class="bubble-wrap">
+            <div class="bubble-avatar" style="background:#4a90d9;">น</div>
+            <div>
+              <div class="online-badge"><div class="online-dot"></div>เจ้าหน้าที่ออนไลน์</div>
+              <div class="bubble staff-msg">
+                สวัสดีค่ะ รับทราบเคส <b>UFUND-2026-04081</b><br>
+                ขอโทษที่รอนานนะคะ ตอนนี้พร้อมให้บริการแล้วค่ะ
+              </div>
+              <div class="timestamp left">13:58</div>
+            </div>
+          </div>
+          <div class="action-btns" style="margin-top:6px;">
+            <button class="action-btn btn-primary" onclick="goTo('s6b')">✅ แก้ไขเสร็จสิ้น → ประเมินบริการ</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="rich-menu">
+        <div class="rm-btn active"><div class="rm-icon">💬</div><div class="rm-label">สอบถาม<br>ปัญหา</div></div>
+        <div class="rm-btn" onclick="goTo('s_mdm')"><div class="rm-icon">📝</div><div class="rm-label">Submit MDM</div></div>
+        <div class="rm-btn" onclick="goTo('s_guide')"><div class="rm-icon">📖</div><div class="rm-label">คู่มือ</div></div>
+        <div class="rm-btn" onclick="goTo('s_news')"><div class="rm-icon">📣</div><div class="rm-label">ข่าวสาร</div></div>
+      </div>
+      <div class="input-bar">
+        <input class="input-field" placeholder="พิมพ์ข้อความ..." readonly>
+        <div class="send-btn">➤</div>
+      </div>
+    </div>
+
+    <!-- ╔═══════════════════════════════════════╗ -->
+    <!-- ║  SCREEN 6B — Rating + Close Case      ║ -->
+    <!-- ╚═══════════════════════════════════════╝ -->
+    <div class="screen" id="s6b">
+      <div class="status-bar">
+        <span class="status-time">14:10</span>
+        <div class="status-icons">📶 WiFi 🔋</div>
+      </div>
+      <div class="chat-header">
+        <div class="avatar">U</div>
+        <div class="header-info">
+          <div class="header-name">UFUND Partner Service</div>
+          <div class="header-sub">Official Account</div>
+        </div>
+        <div class="header-icons">📞 ☰</div>
+      </div>
+
+      <div class="chat-body">
+        <div class="section-date">วันนี้ • 14:10 น.</div>
+
+        <div class="bubble-wrap">
+          <div class="bubble-avatar">U</div>
+          <div>
+            <div class="bubble bot">
+              <b>📋 ตรวจสอบสถานะการแก้ไข</b><br>
+              ปัญหาของท่านได้รับการแก้ไขเรียบร้อยแล้วใช่ไหมคะ?
+            </div>
+            <div class="action-btns" style="margin-top:8px;">
+              <button class="action-btn btn-primary" onclick="showFinalRating()">✅ ได้รับการแก้ไขเรียบร้อย</button>
+              <button class="action-btn btn-secondary" onclick="goTo('s5b')">❌ ยังไม่ได้รับการแก้ไข</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Final Rating -->
+        <div id="final-rating-section" style="display:none;">
+          <div class="bubble-wrap">
+            <div class="bubble-avatar">U</div>
+            <div>
+              <div class="bubble bot">
+                <b>⭐ ประเมินความพึงพอใจ</b><br>
+                กรุณาให้คะแนนความพอใจในการใช้งาน ระบบจะนำข้อมูลเพื่อพัฒนาและปรับปรุงบริการให้ดียิ่งขึ้น
+              </div>
+              <div class="timestamp left">14:10</div>
+            </div>
+          </div>
+
+          <div class="bubble-wrap">
+            <div class="bubble-avatar" style="opacity:0">U</div>
+            <div class="rating-wrap" style="max-width:250px;">
+              <div class="rating-row" onclick="finalRate(5)"><span>5 ดาว</span><span class="stars">★★★★★</span></div>
+              <div class="rating-row" onclick="finalRate(4)"><span>4 ดาว</span><span class="stars">★★★★<span style="color:#ddd">★</span></span></div>
+              <div class="rating-row" onclick="finalRate(3)"><span>3 ดาว</span><span class="stars">★★★<span style="color:#ddd">★★</span></span></div>
+              <div class="rating-row" onclick="finalRate(2)"><span>2 ดาว</span><span class="stars">★★<span style="color:#ddd">★★★</span></span></div>
+              <div class="rating-row" onclick="finalRate(1)"><span>1 ดาว</span><span class="stars">★<span style="color:#ddd">★★★★</span></span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Final Thank you -->
+        <div id="final-thankyou" style="display:none;">
+          <div class="bubble-wrap user">
+            <div class="bubble user" id="final-star-user">⭐ 5 ดาว</div>
+          </div>
+          <div class="bubble-wrap">
+            <div class="bubble-avatar">U</div>
+            <div>
+              <div class="bubble success-msg">
+                <div style="font-size:22px; text-align:center; margin-bottom:6px;">🙏</div>
+                <b>ขอบคุณค่ะ!</b><br>
+                ระบบได้รับคะแนน <b id="final-star-show">5 ดาว ★★★★★</b> ของท่านแล้ว UFUND จะนำข้อมูลไปพัฒนาและปรับปรุงบริการให้ดียิ่งขึ้น
+              </div>
+              <div class="timestamp left">14:10</div>
+            </div>
+          </div>
+
+          <div class="bubble-wrap">
+            <div class="bubble-avatar">U</div>
+            <div>
+              <div class="bubble bot" style="background:#fefce8; border:1px solid #fde68a;">
+                <b>✅ เคสปิดเรียบร้อยแล้ว</b><br>
+                <div class="case-card" style="margin-top:6px;">
+                  <div class="case-id">UFUND-2026-04081</div>
+                  <div class="case-row"><span class="case-key">สถานะ</span><span class="case-val" style="color:#48bb78;">🟢 Resolved</span></div>
+                  <div class="case-row"><span class="case-key">ปิดเมื่อ</span><span class="case-val">9 เม.ย. 2569 • 14:10</span></div>
+                  <div class="case-row"><span class="case-key">คะแนน</span><span class="case-val" id="final-star-case">⭐⭐⭐⭐⭐</span></div>
+                </div>
+                <div style="font-size:11px; color:#777; margin-top:6px;">
+                  หากมีปัญหาเพิ่มเติม สามารถเลือกเมนูด้านล่างหรือพิมพ์สอบถามได้เลยค่ะ
+                </div>
+              </div>
+              <div class="action-btns" style="margin-top:8px;">
+                <button class="action-btn btn-outline-green" onclick="goTo('s0')">🏠 กลับหน้าหลัก</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rich-menu">
+        <div class="rm-btn"><div class="rm-icon">💬</div><div class="rm-label">สอบถาม<br>ปัญหา</div></div>
+        <div class="rm-btn" onclick="goTo('s_mdm')"><div class="rm-icon">📝</div><div class="rm-label">Submit MDM</div></div>
+        <div class="rm-btn" onclick="goTo('s_guide')"><div class="rm-icon">📖</div><div class="rm-label">คู่มือ</div></div>
+        <div class="rm-btn" onclick="goTo('s_news')"><div class="rm-icon">📣</div><div class="rm-label">ข่าวสาร</div></div>
+      </div>
+      <div class="input-bar">
+        <input class="input-field" placeholder="พิมพ์ข้อความ..." readonly>
+        <div class="send-btn">➤</div>
+      </div>
+    </div>
+
+    <!-- ╔══════════════════════════════════════════╗ -->
+    <!-- ║  SCREEN MDM — Submit MDM Webview Form   ║ -->
+    <!-- ╚══════════════════════════════════════════╝ -->
+    <div class="screen" id="s_mdm">
+      <div class="status-bar"><span class="status-time">10:52</span><div class="status-icons">📶 WiFi 🔋</div></div>
+      <div class="chat-header">
+        <div class="avatar">U</div>
+        <div class="header-info"><div class="header-name">UFUND Partner Service</div><div class="header-sub">Official Account</div></div>
+        <div class="header-icons">📞 ☰</div>
+      </div>
+      <div class="chat-body">
+        <div class="section-date">วันนี้ • 10:52 น.</div>
+        <div class="bubble-wrap user"><div class="bubble user">📝 Submit MDM</div></div>
+        <div class="bubble-wrap">
+          <div class="bubble-avatar">U</div>
+          <div>
+            <div class="bubble bot"><b>📋 กรอกข้อมูล Submit MDM</b><br>กรุณากรอกแบบฟอร์มด้านล่างเพื่อยื่น MDM ใหม่ ระบบจะสร้าง Ticket ID ให้โดยอัตโนมัติค่ะ</div>
+            <div class="timestamp left">10:52</div>
+          </div>
+        </div>
+        <!-- MDM WEBVIEW FORM -->
+        <div class="bubble-wrap" id="mdm-form-wrap">
+          <div class="bubble-avatar" style="opacity:0">U</div>
+          <div style="width:264px;">
+            <div style="background:white;border-radius:14px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.13);border:1px solid #e0e0e0;">
+              <div style="background:linear-gradient(135deg,#00b900,#00880a);padding:12px 14px 10px;color:white;">
+                <div style="font-size:14px;font-weight:800;margin-bottom:2px;">📱 แบบฟอร์ม Submit MDM</div>
+                <div style="font-size:10px;opacity:0.85;">UFUND Partner Service Portal</div>
+              </div>
+              <div style="padding:12px 13px;">
+                <div class="form-group">
+                  <label class="form-label">รหัสสาขา <span>*</span></label>
+                  <input class="form-input" id="mdm_branch_id" placeholder="เช่น BKN-001" oninput="checkMdmForm()">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">ชื่อสาขา <span>*</span></label>
+                  <input class="form-input" id="mdm_branch_name" placeholder="เช่น สาขานาคกน้อย" oninput="checkMdmForm()">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">ชื่อ-นามสกุลผู้ส่ง <span>*</span></label>
+                  <input class="form-input" id="mdm_name" placeholder="ชื่อ นามสกุล" oninput="checkMdmForm()">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Serial Number / IMEI <span>*</span></label>
+                  <input class="form-input" id="mdm_serial" placeholder="Serial หรือ IMEI ของเครื่อง" oninput="checkMdmForm()">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Product No. <span>*</span></label>
+                  <input class="form-input" id="mdm_product" placeholder="เช่น IPHONE-15-BLK-128" oninput="checkMdmForm()">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Phy-ID ใหม่</label>
+                  <input class="form-input" id="mdm_phyid" placeholder="Phy-ID ของเครื่องใหม่ (กรณี DOA)">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">ประเภทการดำเนินการ <span>*</span></label>
+                  <select class="form-input" id="mdm_action" onchange="checkMdmForm()" style="appearance:none;cursor:pointer;">
+                    <option value="">-- กรุณาเลือก --</option>
+                    <option value="enroll">Enroll อุปกรณ์ใหม่</option>
+                    <option value="reset">Reset / Re-enroll</option>
+                    <option value="remove">Remove จากระบบ</option>
+                    <option value="doa">DOA — ขอเปลี่ยนเครื่อง</option>
+                    <option value="check">ตรวจสอบสถานะ MDM</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">แนบรูปกล่อง / Serial (URL)</label>
+                  <input class="form-input" id="mdm_img" placeholder="วาง Link รูปภาพหรือ Google Drive">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">เหตุผล / หมายเหตุ</label>
+                  <textarea class="form-input" id="mdm_note" rows="2" placeholder="ระบุเหตุผลหรือรายละเอียดเพิ่มเติม..." style="resize:none;font-family:inherit;"></textarea>
+                </div>
+                <button class="action-btn btn-primary" id="mdm-submit-btn" onclick="submitMdm()" style="width:100%;opacity:0.45;pointer-events:none;margin-top:2px;">📤 ส่งแบบฟอร์ม</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- MDM SUCCESS -->
+        <div id="mdm-success" style="display:none;">
+          <div class="bubble-wrap user"><div class="bubble user">📤 ส่งแบบฟอร์มแล้ว</div></div>
+          <div class="bubble-wrap">
+            <div class="bubble-avatar">U</div>
+            <div>
+              <div class="bubble success-msg" style="padding:14px;">
+                <div style="font-size:20px;text-align:center;margin-bottom:8px;">✅</div>
+                <b>ส่ง MDM สำเร็จแล้วค่ะ!</b><br><br>
+                <div class="case-card" style="margin-top:0;">
+                  <div class="case-id" id="mdm-ticket-id">TKT-MDM-2026-04081</div>
+                  <div class="case-row"><span class="case-key">สาขา</span><span class="case-val" id="mdm-branch-show">—</span></div>
+                  <div class="case-row"><span class="case-key">Serial</span><span class="case-val" id="mdm-serial-show">—</span></div>
+                  <div class="case-row"><span class="case-key">ประเภท</span><span class="case-val" id="mdm-action-show">—</span></div>
+                  <div class="case-row"><span class="case-key">สถานะ</span><span class="case-val" style="color:#f6ad55;">🟡 Pending Review</span></div>
+                  <div class="case-row"><span class="case-key">วันที่</span><span class="case-val">9 เม.ย. 2569 • 10:53</span></div>
+                </div>
+                <div style="font-size:11px;color:#555;margin-top:8px;line-height:1.5;">ระบบจะแจ้งผลการดำเนินการผ่าน LINE นี้ภายใน 1–2 วันทำการค่ะ</div>
+              </div>
+              <div class="action-btns" style="margin-top:6px;">
+                <button class="action-btn btn-outline-green" onclick="goTo('s0')">🏠 กลับหน้าหลัก</button>
+              </div>
+              <div class="timestamp left">10:53</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="rich-menu">
+        <div class="rm-btn" onclick="goTo('s1')"><div class="rm-icon">💬</div><div class="rm-label">สอบถาม<br>ปัญหา</div></div>
+        <div class="rm-btn active"><div class="rm-icon">📝</div><div class="rm-label">Submit MDM</div></div>
+        <div class="rm-btn" onclick="goTo('s_guide')"><div class="rm-icon">📖</div><div class="rm-label">คู่มือ</div></div>
+        <div class="rm-btn" onclick="goTo('s_news')"><div class="rm-icon">📣</div><div class="rm-label">ข่าวสาร</div></div>
+      </div>
+      <div class="input-bar"><input class="input-field" placeholder="พิมพ์ข้อความ..." readonly><div class="send-btn">➤</div></div>
+    </div>
+
+    <!-- ╔══════════════════════════════════╗ -->
+    <!-- ║  SCREEN GUIDE — คู่มือ           ║ -->
+    <!-- ╚══════════════════════════════════╝ -->
+    <div class="screen" id="s_guide">
+      <div class="status-bar"><span class="status-time">10:55</span><div class="status-icons">📶 WiFi 🔋</div></div>
+      <div class="chat-header">
+        <div class="avatar">U</div>
+        <div class="header-info"><div class="header-name">UFUND Partner Service</div><div class="header-sub">Official Account</div></div>
+        <div class="header-icons">📞 ☰</div>
+      </div>
+      <div class="chat-body">
+        <div class="section-date">วันนี้ • 10:55 น.</div>
+        <div class="bubble-wrap user"><div class="bubble user">📖 คู่มือ</div></div>
+        <div class="bubble-wrap">
+          <div class="bubble-avatar">U</div>
+          <div>
+            <div class="bubble bot"><b>📚 คู่มือการใช้งาน</b><br>เลือกคู่มือที่ต้องการได้เลยค่ะ มีทั้ง PDF และ Web Link</div>
+            <div class="timestamp left">10:55</div>
+          </div>
+        </div>
+        <!-- Guide Cards -->
+        <div class="bubble-wrap">
+          <div class="bubble-avatar" style="opacity:0">U</div>
+          <div style="display:flex;flex-direction:column;gap:8px;max-width:264px;">
+            <div onclick="openGuide('seller')" style="background:white;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.1);border:1.5px solid #e0e0e0;cursor:pointer;transition:all 0.15s;" onmouseover="this.style.borderColor='#00b900'" onmouseout="this.style.borderColor='#e0e0e0'">
+              <div style="display:flex;align-items:stretch;">
+                <div style="background:linear-gradient(135deg,#00b900,#00880a);width:52px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🏪</div>
+                <div style="padding:10px 12px;flex:1;">
+                  <div style="font-size:12px;font-weight:700;color:#333;margin-bottom:2px;">Seller Center Guide</div>
+                  <div style="font-size:10px;color:#777;margin-bottom:5px;">คู่มือการใช้งาน Seller Center สำหรับพาร์ทเนอร์</div>
+                  <span style="background:#fff3cd;border:1px solid #ffc107;border-radius:4px;padding:2px 7px;font-size:10px;color:#856404;">📄 PDF</span>
+                  <span style="background:#e8f5e9;border:1px solid #4caf50;border-radius:4px;padding:2px 7px;font-size:10px;color:#2e7d32;margin-left:4px;">🌐 Web</span>
+                </div>
+              </div>
+            </div>
+            <div onclick="openGuide('it')" style="background:white;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.1);border:1.5px solid #e0e0e0;cursor:pointer;transition:all 0.15s;" onmouseover="this.style.borderColor='#4a90d9'" onmouseout="this.style.borderColor='#e0e0e0'">
+              <div style="display:flex;align-items:stretch;">
+                <div style="background:linear-gradient(135deg,#4a90d9,#2c6bb0);width:52px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">💻</div>
+                <div style="padding:10px 12px;flex:1;">
+                  <div style="font-size:12px;font-weight:700;color:#333;margin-bottom:2px;">IT User Manual</div>
+                  <div style="font-size:10px;color:#777;margin-bottom:5px;">คู่มือระบบ IT สำหรับทีมสาขาและ Support</div>
+                  <span style="background:#fff3cd;border:1px solid #ffc107;border-radius:4px;padding:2px 7px;font-size:10px;color:#856404;">📄 PDF</span>
+                </div>
+              </div>
+            </div>
+            <div onclick="openGuide('k2')" style="background:white;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.1);border:1.5px solid #e0e0e0;cursor:pointer;transition:all 0.15s;" onmouseover="this.style.borderColor='#7b68ee'" onmouseout="this.style.borderColor='#e0e0e0'">
+              <div style="display:flex;align-items:stretch;">
+                <div style="background:linear-gradient(135deg,#7b68ee,#5a4cc7);width:52px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🏦</div>
+                <div style="padding:10px 12px;flex:1;">
+                  <div style="font-size:12px;font-weight:700;color:#333;margin-bottom:2px;">K2 Portal Guide</div>
+                  <div style="font-size:10px;color:#777;margin-bottom:5px;">วิธีใช้งาน K2 Portal และ Submit เอกสาร</div>
+                  <span style="background:#fff3cd;border:1px solid #ffc107;border-radius:4px;padding:2px 7px;font-size:10px;color:#856404;">📄 PDF</span>
+                  <span style="background:#e8f5e9;border:1px solid #4caf50;border-radius:4px;padding:2px 7px;font-size:10px;color:#2e7d32;margin-left:4px;">🌐 Web</span>
+                </div>
+              </div>
+            </div>
+            <div onclick="openGuide('mdm')" style="background:white;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.1);border:1.5px solid #e0e0e0;cursor:pointer;transition:all 0.15s;" onmouseover="this.style.borderColor='#ed8936'" onmouseout="this.style.borderColor='#e0e0e0'">
+              <div style="display:flex;align-items:stretch;">
+                <div style="background:linear-gradient(135deg,#ed8936,#c86b1e);width:52px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">📱</div>
+                <div style="padding:10px 12px;flex:1;">
+                  <div style="font-size:12px;font-weight:700;color:#333;margin-bottom:2px;">MDM Enrollment Guide</div>
+                  <div style="font-size:10px;color:#777;margin-bottom:5px;">ขั้นตอนลงทะเบียน MDM สำหรับอุปกรณ์ใหม่</div>
+                  <span style="background:#e8f5e9;border:1px solid #4caf50;border-radius:4px;padding:2px 7px;font-size:10px;color:#2e7d32;">🌐 Web</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Guide popup -->
+        <div id="guide-popup" style="display:none;">
+          <div class="bubble-wrap user">
+            <div class="bubble user" id="guide-user-msg">เปิด Seller Center Guide</div>
+          </div>
+          <div class="bubble-wrap">
+            <div class="bubble-avatar">U</div>
+            <div>
+              <div style="background:white;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.12);border:1px solid #e0e0e0;max-width:264px;">
+                <div style="background:#f0f0f0;padding:7px 10px;display:flex;align-items:center;gap:6px;border-bottom:1px solid #ddd;">
+                  <div style="width:8px;height:8px;border-radius:50%;background:#ff5f57;"></div>
+                  <div style="width:8px;height:8px;border-radius:50%;background:#febc2e;"></div>
+                  <div style="width:8px;height:8px;border-radius:50%;background:#28c840;"></div>
+                  <div style="flex:1;background:white;border-radius:6px;padding:3px 8px;font-size:9px;color:#888;overflow:hidden;white-space:nowrap;" id="guide-url">https://sellercenter.ufund.co.th/guide</div>
+                </div>
+                <div id="guide-preview-content" style="padding:14px;font-size:12px;color:#333;">
+                  <div style="text-align:center;font-size:30px;margin-bottom:8px;" id="guide-doc-icon">📄</div>
+                  <div style="font-weight:700;text-align:center;margin-bottom:6px;" id="guide-doc-title">Seller Center Guide v3.2</div>
+                  <div style="font-size:10px;color:#888;text-align:center;margin-bottom:10px;" id="guide-doc-date">อัปเดตล่าสุด: มี.ค. 2569</div>
+                  <div style="background:#f8f9fa;border-radius:6px;padding:8px;font-size:11px;color:#555;line-height:1.6;" id="guide-doc-desc">เนื้อหาครอบคลุม: การลงทะเบียนสินค้า, การจัดการออเดอร์, การอัปโหลดสต็อก, การตั้งค่าโปรโมชัน, และการดูรายงาน</div>
+                  <button style="width:100%;margin-top:10px;padding:9px;border-radius:8px;border:none;font-size:12px;font-weight:700;cursor:pointer;" id="guide-dl-btn">📥 เปิด / ดาวน์โหลด PDF</button>
+                </div>
+              </div>
+              <div class="timestamp left">10:55</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="rich-menu">
+        <div class="rm-btn" onclick="goTo('s1')"><div class="rm-icon">💬</div><div class="rm-label">สอบถาม<br>ปัญหา</div></div>
+        <div class="rm-btn" onclick="goTo('s_mdm')"><div class="rm-icon">📝</div><div class="rm-label">Submit MDM</div></div>
+        <div class="rm-btn active"><div class="rm-icon">📖</div><div class="rm-label">คู่มือ</div></div>
+        <div class="rm-btn" onclick="goTo('s_news')"><div class="rm-icon">📣</div><div class="rm-label">ข่าวสาร</div></div>
+      </div>
+      <div class="input-bar"><input class="input-field" placeholder="พิมพ์ข้อความ..." readonly><div class="send-btn">➤</div></div>
+    </div>
+
+    <!-- ╔══════════════════════════════════╗ -->
+    <!-- ║  SCREEN NEWS — ข่าวสาร Broadcast ║ -->
+    <!-- ╚══════════════════════════════════╝ -->
+    <div class="screen" id="s_news">
+      <div class="status-bar"><span class="status-time">10:58</span><div class="status-icons">📶 WiFi 🔋</div></div>
+      <div class="chat-header">
+        <div class="avatar">U</div>
+        <div class="header-info"><div class="header-name">UFUND Partner Service</div><div class="header-sub">Official Account</div></div>
+        <div class="header-icons">📞 ☰</div>
+      </div>
+      <div class="chat-body">
+        <div class="section-date">วันนี้ • 10:58 น.</div>
+        <div class="bubble-wrap user"><div class="bubble user">📣 ข่าวสาร</div></div>
+        <div class="bubble-wrap">
+          <div class="bubble-avatar">U</div>
+          <div>
+            <div class="bubble bot"><b>📢 ข่าวสารและประกาศจาก UFUND</b><br>ข้อมูลล่าสุด — อัปเดต 9 เม.ย. 2569</div>
+            <div class="timestamp left">10:58</div>
+          </div>
+        </div>
+        <!-- NEWS 1: Maintenance -->
+        <div class="bubble-wrap">
+          <div class="bubble-avatar" style="opacity:0">U</div>
+          <div style="max-width:264px;">
+            <div style="background:white;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.12);border:1.5px solid #fed7d7;">
+              <div style="background:linear-gradient(135deg,#1a202c 0%,#2d3748 50%,#2b6cb0 100%);padding:16px;text-align:center;position:relative;min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;">
+                <div style="font-size:30px;">🔧</div>
+                <div style="color:#ffd166;font-size:13px;font-weight:800;letter-spacing:0.5px;">แจ้งปรับปรุงระบบ</div>
+                <div style="color:#e2e8f0;font-size:10px;">Planned Maintenance Notice</div>
+                <div style="position:absolute;top:8px;right:10px;opacity:0.18;font-size:28px;">⚙️</div>
+                <div style="position:absolute;bottom:6px;left:8px;opacity:0.15;font-size:20px;">🛠️</div>
+                <!-- date badge -->
+                <div style="background:rgba(255,255,255,0.15);border-radius:20px;padding:3px 10px;font-size:10px;color:white;margin-top:4px;">📅 12 เม.ย. 2569</div>
+              </div>
+              <div style="padding:12px 14px;">
+                <div style="font-size:12px;font-weight:700;color:#c53030;margin-bottom:6px;">⚠️ ระบบจะหยุดให้บริการชั่วคราว</div>
+                <div style="font-size:11px;color:#555;line-height:1.7;margin-bottom:8px;">
+                  <b>📅 วันที่:</b> เสาร์ที่ 12 เม.ย. 2569<br>
+                  <b>⏰ เวลา:</b> 00:00 – 04:00 น.<br>
+                  <b>📋 สาเหตุ:</b> อัปเกรด Backend + Database<br>
+                  <b>🎯 ระบบที่ปิด:</b> Seller Center, K2 Portal, MDM
+                </div>
+                <div style="background:#fff5f5;border:1px solid #fed7d7;border-radius:6px;padding:7px 10px;font-size:11px;color:#c53030;margin-bottom:8px;">❗ ดำเนินการให้เสร็จก่อน 23:00 น. วันศุกร์ที่ 11 เม.ย.</div>
+                <div style="display:flex;gap:6px;font-size:10px;color:#555;align-items:center;">
+                  <span style="background:#e2e8f0;border-radius:4px;padding:2px 7px;">📌 ปักหมุด</span>
+                  <span style="color:#888;">• 9 เม.ย. 2569 • ทีม Ops</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- NEWS 2: Feature Update -->
+        <div class="bubble-wrap" style="margin-top:4px;">
+          <div class="bubble-avatar" style="opacity:0">U</div>
+          <div style="max-width:264px;">
+            <div style="background:white;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.12);border:1.5px solid #c6f6d5;">
+              <div style="background:linear-gradient(135deg,#276749 0%,#00b900 70%,#48bb78 100%);padding:14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;">
+                <div style="font-size:26px;">🚀</div>
+                <div style="color:white;font-size:13px;font-weight:800;">Feature Update v2.1</div>
+                <div style="background:rgba(255,255,255,0.2);border-radius:20px;padding:2px 10px;font-size:10px;color:white;">เปิดใช้งานแล้ววันนี้!</div>
+              </div>
+              <div style="padding:12px 14px;">
+                <div style="font-size:12px;font-weight:700;color:#276749;margin-bottom:6px;">✨ ฟีเจอร์ใหม่</div>
+                <div style="font-size:11px;color:#555;line-height:1.8;margin-bottom:6px;">
+                  ✅ Auto Case ID เมื่อสอบถามปัญหา<br>
+                  ✅ LINE Push แจ้งสถานะเคส real-time<br>
+                  ✅ Submit MDM ผ่าน LINE ได้โดยตรง<br>
+                  ✅ Rating 1–5 ดาวหลังปิดเคส
+                </div>
+                <div style="font-size:10px;color:#888;">• 5 เม.ย. 2569 • ทีม UFUND Product</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- NEWS 3: SLA Update -->
+        <div class="bubble-wrap" style="margin-top:4px;">
+          <div class="bubble-avatar" style="opacity:0">U</div>
+          <div style="max-width:264px;">
+            <div style="background:white;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.12);border:1.5px solid #bee3f8;">
+              <div style="background:linear-gradient(135deg,#2b6cb0,#4a90d9);padding:12px 14px;display:flex;align-items:center;gap:12px;">
+                <div style="font-size:24px;">📋</div>
+                <div>
+                  <div style="color:white;font-size:12px;font-weight:700;">อัปเดตนโยบาย SLA</div>
+                  <div style="color:#bee3f8;font-size:10px;">มีผล 1 พ.ค. 2569</div>
+                </div>
+              </div>
+              <div style="padding:12px 14px;">
+                <div style="font-size:11px;color:#555;line-height:1.8;margin-bottom:6px;">
+                  🟢 Priority 1 Critical → ภายใน <b>2 ชม.</b><br>
+                  🟡 Priority 2 High → ภายใน <b>8 ชม.</b><br>
+                  🔵 Priority 3 Normal → ภายใน <b>24 ชม.</b>
+                </div>
+                <div style="font-size:10px;color:#888;">• 1 เม.ย. 2569 • ทีม Policy</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="action-btns" style="margin-top:8px;max-width:264px;margin-left:38px;">
+          <button class="action-btn btn-outline-green" onclick="goTo('s0')" style="font-size:12px;">🏠 กลับหน้าหลัก</button>
+        </div>
+      </div>
+      <div class="rich-menu">
+        <div class="rm-btn" onclick="goTo('s1')"><div class="rm-icon">💬</div><div class="rm-label">สอบถาม<br>ปัญหา</div></div>
+        <div class="rm-btn" onclick="goTo('s_mdm')"><div class="rm-icon">📝</div><div class="rm-label">Submit MDM</div></div>
+        <div class="rm-btn" onclick="goTo('s_guide')"><div class="rm-icon">📖</div><div class="rm-label">คู่มือ</div></div>
+        <div class="rm-btn active"><div class="rm-icon">📣</div><div class="rm-label">ข่าวสาร</div></div>
+      </div>
+      <div class="input-bar"><input class="input-field" placeholder="พิมพ์ข้อความ..." readonly><div class="send-btn">➤</div></div>
+    </div>
+
+  </div><!-- /phone -->
+
+  <div class="scroll-hint" style="font-size:11px; color:#555;">
+    📌 Flow: Greeting → เลือกปัญหา → Auto Msg → แก้ไขได้ / ไม่ได้ → ยืนยัน → Case → เจ้าหน้าที่ → Rating | + Submit MDM · คู่มือ · ข่าวสาร
+  </div>
+
+</div><!-- /phone-wrap -->
+
+<script>
+  const screenIds = ['s0','s1','s2','s3a','s3b','s4b','s5b','s6b','s_mdm','s_guide','s_news'];
+
+  function goTo(id) {
+    screenIds.forEach(s => {
+      const el = document.getElementById(s);
+      if (el) el.classList.remove('active');
+    });
+    const target = document.getElementById(id);
+    if (target) {
+      target.classList.add('active');
+      const cb = target.querySelector('.chat-body');
+      if (cb) setTimeout(()=>{ cb.scrollTop = cb.scrollHeight; }, 50);
+    }
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+    const navMap = {s0:0, s1:1, s2:2, s3a:3, s3b:4, s4b:5, s5b:6, s6b:7, s_mdm:8, s_guide:9, s_news:10};
+    const navBtns = document.querySelectorAll('.nav-btn');
+    if (navMap[id] !== undefined) navBtns[navMap[id]]?.classList.add('active');
+
+    Object.keys(navMap).forEach(k => {
+      const fp = document.getElementById('fp-'+k);
+      if (fp) fp.classList.remove('active');
+    });
+    const fp = document.getElementById('fp-'+id);
+    if (fp) fp.classList.add('active');
+
+    if (id === 's5b') {
+      document.getElementById('live-chat-section').style.display = 'none';
+      document.getElementById('timeout-section').style.display = 'none';
+      document.getElementById('reopen-section').style.display = 'none';
+    }
+    if (id === 's6b') {
+      document.getElementById('final-rating-section').style.display = 'none';
+      document.getElementById('final-thankyou').style.display = 'none';
+    }
+    if (id === 's_mdm') {
+      document.getElementById('mdm-success').style.display = 'none';
+      document.getElementById('mdm-form-wrap').style.display = 'flex';
+      ['mdm_branch_id','mdm_branch_name','mdm_name','mdm_serial','mdm_product','mdm_phyid','mdm_note','mdm_img'].forEach(f => {
+        const el = document.getElementById(f); if(el) el.value = '';
+      });
+      const sel = document.getElementById('mdm_action'); if(sel) sel.value='';
+      const btn = document.getElementById('mdm-submit-btn');
+      if(btn){btn.style.opacity='0.45'; btn.style.pointerEvents='none';}
+    }
+    if (id === 's_guide') {
+      document.getElementById('guide-popup').style.display = 'none';
+    }
+  }
+
+  function selectCard(type) {
+    document.getElementById('card-selected').style.display = 'flex';
+    document.getElementById('submenu-it').style.display = 'flex';
+    document.querySelector('#card-selected .bubble').textContent = '💻 ' + type + ' — เลือกหัวข้อ';
+    const cb = document.getElementById('s1').querySelector('.chat-body');
+    setTimeout(()=>{ cb.scrollTop = cb.scrollHeight; }, 50);
+  }
+
+  function selectRating(n) {
+    const stars = ['','★','★★','★★★','★★★★','★★★★★'];
+    document.getElementById('star-show').innerHTML = n + ' ดาว ' + stars[n];
+    document.getElementById('rating-done-a').style.display = 'flex';
+    const cb = document.getElementById('s3a').querySelector('.chat-body');
+    setTimeout(()=>{ cb.scrollTop = cb.scrollHeight; }, 100);
+  }
+
+  function showLiveChat() {
+    document.getElementById('live-chat-section').style.display = 'block';
+    document.getElementById('timeout-section').style.display = 'none';
+    document.getElementById('reopen-section').style.display = 'none';
+    const cb = document.getElementById('s5b').querySelector('.chat-body');
+    setTimeout(()=>{ cb.scrollTop = cb.scrollHeight; }, 100);
+  }
+
+  function showTimeout() {
+    document.getElementById('timeout-section').style.display = 'block';
+    document.getElementById('live-chat-section').style.display = 'none';
+    document.getElementById('reopen-section').style.display = 'none';
+    const cb = document.getElementById('s5b').querySelector('.chat-body');
+    setTimeout(()=>{ cb.scrollTop = cb.scrollHeight; }, 100);
+  }
+
+  function reopenChat() {
+    document.getElementById('reopen-section').style.display = 'block';
+    const cb = document.getElementById('s5b').querySelector('.chat-body');
+    setTimeout(()=>{ cb.scrollTop = cb.scrollHeight; }, 100);
+  }
+
+  function showFinalRating() {
+    document.getElementById('final-rating-section').style.display = 'block';
+    const cb = document.getElementById('s6b').querySelector('.chat-body');
+    setTimeout(()=>{ cb.scrollTop = cb.scrollHeight; }, 100);
+  }
+
+  function finalRate(n) {
+    const stars = ['','★','★★','★★★','★★★★','★★★★★'];
+    const starsLabel = n + ' ดาว ' + stars[n];
+    document.getElementById('final-star-user').textContent = '⭐ ' + n + ' ดาว';
+    document.getElementById('final-star-show').innerHTML = starsLabel;
+    document.getElementById('final-star-case').innerHTML = stars[n];
+    document.getElementById('final-thankyou').style.display = 'block';
+    const cb = document.getElementById('s6b').querySelector('.chat-body');
+    setTimeout(()=>{ cb.scrollTop = cb.scrollHeight; }, 100);
+  }
+
+  /* ── MDM Form ── */
+  function checkMdmForm() {
+    const fields = ['mdm_branch_id','mdm_branch_name','mdm_name','mdm_serial','mdm_product'];
+    const actionEl = document.getElementById('mdm_action');
+    const allFilled = fields.every(f => {
+      const el = document.getElementById(f);
+      return el && el.value.trim().length > 0;
+    }) && actionEl && actionEl.value !== '';
+    const btn = document.getElementById('mdm-submit-btn');
+    if (btn) {
+      btn.style.opacity = allFilled ? '1' : '0.45';
+      btn.style.pointerEvents = allFilled ? 'auto' : 'none';
+    }
+  }
+
+  function submitMdm() {
+    const branchId   = document.getElementById('mdm_branch_id').value.trim();
+    const branchName = document.getElementById('mdm_branch_name').value.trim();
+    const serial     = document.getElementById('mdm_serial').value.trim();
+    const actionMap  = { enroll:'Enroll ใหม่', reset:'Reset/Re-enroll', remove:'Remove', doa:'DOA เปลี่ยนเครื่อง', check:'ตรวจสอบสถานะ' };
+    const actionVal  = document.getElementById('mdm_action').value;
+    const now        = new Date();
+    const ticketNum  = String(now.getMonth()+1).padStart(2,'0') + String(now.getDate()).padStart(2,'0') + String(now.getHours()).padStart(2,'0') + String(now.getMinutes()).padStart(2,'0');
+    document.getElementById('mdm-ticket-id').textContent = 'TKT-MDM-' + now.getFullYear() + '-' + ticketNum;
+    document.getElementById('mdm-branch-show').textContent = branchId + ' / ' + branchName;
+    document.getElementById('mdm-serial-show').textContent = serial || '—';
+    document.getElementById('mdm-action-show').textContent = actionMap[actionVal] || actionVal;
+    document.getElementById('mdm-form-wrap').style.display = 'none';
+    document.getElementById('mdm-success').style.display = 'block';
+    const cb = document.getElementById('s_mdm').querySelector('.chat-body');
+    setTimeout(()=>{ cb.scrollTop = cb.scrollHeight; }, 100);
+  }
+
+  /* ── Guide Preview ── */
+  const guideData = {
+    seller: {
+      title: 'Seller Center Guide v3.2',
+      date:  'อัปเดต: มี.ค. 2569',
+      url:   'https://sellercenter.ufund.co.th/guide',
+      icon:  '🏪',
+      desc:  'เนื้อหา: การลงทะเบียนสินค้า, จัดการออเดอร์, อัปโหลดสต็อก, ตั้งค่าโปรโมชัน, ดูรายงานยอดขาย',
+      color: '#00b900',
+      label: 'Seller Center Guide',
+      btnColor: '#00b900',
+      type: 'pdf'
+    },
+    it: {
+      title: 'IT User Manual v1.8',
+      date:  'อัปเดต: ก.พ. 2569',
+      url:   'https://it.ufund.co.th/manual.pdf',
+      icon:  '💻',
+      desc:  'เนื้อหา: การใช้งานระบบ POS, การรายงานปัญหา IT, วิธี reset อุปกรณ์, MDM Enrollment, ติดต่อ IT Support',
+      color: '#4a90d9',
+      label: 'IT User Manual',
+      btnColor: '#4a90d9',
+      type: 'pdf'
+    },
+    k2: {
+      title: 'K2 Portal Guide v2.0',
+      date:  'อัปเดต: ม.ค. 2569',
+      url:   'https://k2portal.ufund.co.th/guide',
+      icon:  '🏦',
+      desc:  'เนื้อหา: การ Submit เอกสารทางการเงิน, ตรวจสอบยอดคงค้าง, อัปโหลดใบเสร็จ, การขอ Credit Limit',
+      color: '#7b68ee',
+      label: 'K2 Portal Guide',
+      btnColor: '#7b68ee',
+      type: 'pdf'
+    },
+    mdm: {
+      title: 'MDM Enrollment Guide',
+      date:  'อัปเดต: เม.ย. 2569',
+      url:   'https://mdm.ufund.co.th/enroll',
+      icon:  '📱',
+      desc:  'เนื้อหา: ขั้นตอน Enroll อุปกรณ์ใหม่, วิธีแก้ปัญหา MDM ติด, การ Remove อุปกรณ์เก่า, DOA process',
+      color: '#ed8936',
+      label: 'MDM Enrollment Guide',
+      btnColor: '#ed8936',
+      type: 'web'
+    }
+  };
+
+  function openGuide(type) {
+    const g = guideData[type];
+    if (!g) return;
+    document.getElementById('guide-user-msg').textContent = 'เปิด ' + g.label;
+    document.getElementById('guide-url').textContent = g.url;
+    document.getElementById('guide-doc-icon').textContent = g.icon;
+    document.getElementById('guide-doc-title').textContent = g.title;
+    document.getElementById('guide-doc-date').textContent = g.date;
+    document.getElementById('guide-doc-desc').textContent = g.desc;
+    const btn = document.getElementById('guide-dl-btn');
+    btn.style.background = g.btnColor;
+    btn.style.color = 'white';
+    btn.textContent = g.type === 'pdf' ? '📥 เปิด / ดาวน์โหลด PDF' : '🌐 เปิดเว็บไซต์';
+    document.getElementById('guide-popup').style.display = 'block';
+    const cb = document.getElementById('s_guide').querySelector('.chat-body');
+    setTimeout(()=>{ cb.scrollTop = cb.scrollHeight; }, 100);
+  }
+</script>
+</body>
+</html>
